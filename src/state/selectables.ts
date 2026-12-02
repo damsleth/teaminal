@@ -455,6 +455,33 @@ export function chatLabel(
   return chat.chatType === 'oneOnOne' ? '(1:1)' : chat.chatType === 'group' ? '(group)' : '(chat)'
 }
 
+// The conversation's title: the pane header, and the composer placeholder.
+export function headerForFocus(
+  focus:
+    | { kind: 'chat'; chatId: string }
+    | { kind: 'channel'; teamId: string; channelId: string }
+    | { kind: 'thread'; teamId: string; channelId: string; rootId: string },
+  chats: Chat[],
+  teams: Team[],
+  channelsByTeam: Record<string, Channel[]>,
+  myUserId?: string,
+  nameByUserId?: Record<string, string>,
+): string {
+  if (focus.kind === 'chat') {
+    const chat = chats.find((c) => c.id === focus.chatId)
+    if (!chat) return `chat ${focus.chatId.slice(0, 16)}...`
+    return chatLabel(chat, myUserId, { nameByUserId })
+  }
+  const team = teams.find((t) => t.id === focus.teamId)
+  const channel = (channelsByTeam[focus.teamId] ?? []).find((c) => c.id === focus.channelId)
+  const teamName = team?.displayName ?? '?'
+  const channelName = channel?.displayName ?? '?'
+  if (focus.kind === 'thread') {
+    return `${teamName} · # ${channelName} · thread`
+  }
+  return `${teamName} · # ${channelName}`
+}
+
 // Stable identity of a list row, so the cursor stays on the same chat when a
 // poll reorders the list. The synthetic "new chat" row (shown after a filter
 // that matches nothing) sits at index visible.length and has key NEW_CHAT_ROW.

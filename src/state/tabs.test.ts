@@ -201,16 +201,19 @@ describe('tabViews', () => {
     return store
   }
 
-  test("a chat's name, a channel's #name, a thread inside its channel", () => {
+  test("a chat's name, a channel's team and #name, a thread inside its channel", () => {
     const store = seeded()
     open(store, chat('seed-chat-ada'))
     open(store, chat('seed-chat-design-sync'))
-    store.set({ channelsByTeam: { t1: [{ id: 'c1', displayName: 'launch' }] } })
+    store.set({
+      teams: [{ id: 't1', displayName: 'Contoso' }],
+      channelsByTeam: { t1: [{ id: 'c1', displayName: 'launch' }] },
+    })
     open(store, thread)
     expect(tabViews(store.get()).map((v) => v.label)).toEqual([
       'Ada Byron',
       'Design Sync',
-      '#launch › thread',
+      'Contoso · # launch · thread',
     ])
   })
 

@@ -12,7 +12,7 @@
 // a tab, and a channel's tab follows into a thread and back. In single mode
 // the list is left alone, kept for when tabs come back.
 
-import { chatLabel, labelSuffix, unifiedSidebar } from './selectables'
+import { headerForFocus, labelSuffix, unifiedSidebar } from './selectables'
 import { accountSlice, type AppState, type Focus, type Store, type Tab } from './store'
 import type { AccountId } from '../account'
 
@@ -122,9 +122,9 @@ export function retargetChatTab(
   return tabs.map((t, j) => (j === from ? { ...t, focus: { kind: 'chat', chatId: toChatId } } : t))
 }
 
-// What the tab bar shows for a tab: its conversation's name (with its
-// account when several are open, as rows of the unified sidebar), and the
-// chat's unread state.
+// What the tab bar shows for a tab: its conversation's title as the pane
+// header had it (a channel names its team; with its account when several are
+// open, as rows of the unified sidebar), and the chat's unread state.
 export type TabView = { label: string; unread: 'mention' | 'unread' | null }
 
 export function tabViews(s: AppState): TabView[] {
@@ -134,23 +134,26 @@ export function tabViews(s: AppState): TabView[] {
     const ref = s.account?.id === tab.account ? s.account : s.backgroundAccounts[tab.account]?.ref
     const suffix = labelled ? labelSuffix(ref?.label) : ''
     const f = tab.focus
-    if (f.kind === 'chat') {
-      const chat = slice?.chats.find((c) => c.id === f.chatId)
-      const name = chat
-        ? chatLabel(chat, slice?.me?.id, { nameByUserId: slice?.nameByUserId })
-        : 'chat'
-      const activity = slice?.unreadByChatId[f.chatId]
-      const unread = !activity
-        ? null
-        : activity.mentionCount > 0
-          ? 'mention'
-          : activity.unreadCount > 0
-            ? 'unread'
-            : null
-      return { label: name + suffix, unread }
-    }
-    const channel = slice?.channelsByTeam[f.teamId]?.find((c) => c.id === f.channelId)
-    const name = `#${channel?.displayName ?? '?'}${f.kind === 'thread' ? ' › thread' : ''}`
-    return { label: name + suffix, unread: null }
+    const title = slice
+      ? headerForFocus(
+          f,
+          slice.chats,
+          slice.teams,
+          slice.channelsByTeam,
+          slice.me?.id,
+          slice.nameByUserId,
+        )
+      : '?'
+    const label = title + suffix
+    if (f.kind !== 'chat') return { label, unread: null }
+    const activity = slice?.unreadByChatId[f.chatId]
+    const unread = !activity
+      ? null
+      : activity.mentionCount > 0
+        ? 'mention'
+        : activity.unreadCount > 0
+          ? 'unread'
+          : null
+    return { label, unread }
   })
 }

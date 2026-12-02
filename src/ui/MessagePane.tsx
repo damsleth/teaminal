@@ -10,14 +10,14 @@ import { messageAnchorRef } from './contextAnchor'
 import { Box, useStdout, type DOMElement } from 'ink'
 import { Text } from './Text'
 import { createContext, useContext, type ReactNode, useEffect, useRef, useState } from 'react'
-import { chatLabel, foregroundLabel, labelSuffix, shortName } from '../state/selectables'
+import { foregroundLabel, headerForFocus, labelSuffix, shortName } from '../state/selectables'
 import { focusKey, type ReadReceipt, type TypingIndicator } from '../state/store'
 import {
   groupChannelThreads,
   replyCountForRoot,
   type ChannelThreads,
 } from '../state/channelThreads'
-import type { Chat, ChatMessage, Channel, Team } from '../types'
+import type { ChatMessage } from '../types'
 import { extractFileAttachments, formatBytes } from '../text/fileAttachments'
 import type { RichSpan } from '../text/html'
 import { extractInlineImages, type InlineImageRef } from '../text/inlineImages'
@@ -1411,31 +1411,4 @@ function TypingLine(props: { typing: TypingIndicator[]; theme: Theme }) {
       </Text>
     </Box>
   )
-}
-
-// The conversation's title: the pane header, and the composer placeholder.
-export function headerForFocus(
-  focus:
-    | { kind: 'chat'; chatId: string }
-    | { kind: 'channel'; teamId: string; channelId: string }
-    | { kind: 'thread'; teamId: string; channelId: string; rootId: string },
-  chats: Chat[],
-  teams: Team[],
-  channelsByTeam: Record<string, Channel[]>,
-  myUserId?: string,
-  nameByUserId?: Record<string, string>,
-): string {
-  if (focus.kind === 'chat') {
-    const chat = chats.find((c) => c.id === focus.chatId)
-    if (!chat) return `chat ${focus.chatId.slice(0, 16)}...`
-    return chatLabel(chat, myUserId, { nameByUserId })
-  }
-  const team = teams.find((t) => t.id === focus.teamId)
-  const channel = (channelsByTeam[focus.teamId] ?? []).find((c) => c.id === focus.channelId)
-  const teamName = team?.displayName ?? '?'
-  const channelName = channel?.displayName ?? '?'
-  if (focus.kind === 'thread') {
-    return `${teamName} · # ${channelName} · thread`
-  }
-  return `${teamName} · # ${channelName}`
 }
