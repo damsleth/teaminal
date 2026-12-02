@@ -28,7 +28,7 @@ adheres to [Semantic Versioning](https://semver.org/).
   other tabs shrink (to six characters at the least) before any drop off
   the bar. The chat name header is no longer drawn above the messages
   there, since the active tab carries the name; channel and thread tabs now
-  name their team (`Contoso · # launch`), as the header did.
+  name their team after the channel (`#launch · Contoso`).
 - Chat list group headers no longer follow `emphasis.sectionHeadingBold`;
   they follow the new `emphasis.chatListGroupHeaderBold` (bold by default).
 - Tabs mode: Ctrl+H / Ctrl+L step to the previous / next tab, replacing
