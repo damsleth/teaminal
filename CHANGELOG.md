@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-02
+
 ### Added
 
 - Theme settings for the conversation tab bar, in the theme editor's new
@@ -1968,7 +1970,8 @@ for the live-smoke matrix.
 - Typing indicators and a `^D` debug console are deferred (see
   `.plans/TODO.md`).
 
-[Unreleased]: https://github.com/damsleth/teaminal/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/damsleth/teaminal/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/damsleth/teaminal/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/damsleth/teaminal/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/damsleth/teaminal/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/damsleth/teaminal/compare/v0.26.0...v0.27.0
