@@ -76,6 +76,12 @@ const THEME_KEYS = new Set<keyof ThemeOverrides>([
   'messageFocusText',
   'messageFocusBackground',
   'selectedRowBackground',
+  'tabText',
+  'tabBackground',
+  'tabBorder',
+  'tabActiveText',
+  'tabActiveBackground',
+  'tabActiveBorder',
   'presence',
   'layout',
   'borders',
@@ -113,6 +119,8 @@ const LAYOUT_KEYS = new Set<keyof NonNullable<ThemeOverrides['layout']>>([
   'avatarIndent',
   'senderPinned',
   'avatarPinned',
+  'tabMaxWidth',
+  'tabActiveMaxWidth',
 ])
 
 const BORDERS_KEYS = new Set<keyof NonNullable<ThemeOverrides['borders']>>([
@@ -123,12 +131,15 @@ const BORDERS_KEYS = new Set<keyof NonNullable<ThemeOverrides['borders']>>([
   'focusedMessage',
   'selfMessage',
   'senderMessage',
+  'tab',
+  'tabActive',
 ])
 
 const EMPHASIS_KEYS = new Set<keyof NonNullable<ThemeOverrides['emphasis']>>([
   'modalTitleBold',
   'sectionHeadingBold',
   'accountHeaderBold',
+  'chatListGroupHeaderBold',
   'crossFavoritesHeaderBold',
   'selectedBold',
   'focusedBold',

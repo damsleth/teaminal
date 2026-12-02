@@ -101,6 +101,12 @@ const NULLABLE_COLOR_KEYS = new Set([
   'senderMessage',
   'senderMessageBackground',
   'messageFocusText',
+  'tabText',
+  'tabBackground',
+  'tabBorder',
+  'tabActiveText',
+  'tabActiveBackground',
+  'tabActiveBorder',
 ])
 
 const PRESENCE_KEYS = new Set([

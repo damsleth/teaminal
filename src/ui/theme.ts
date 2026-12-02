@@ -106,6 +106,10 @@ export type ThemeLayout = {
   // MessagePane: 1 moves the profile picture next to the conversation column,
   // following messageMaxWidth; 0 keeps it at the pane's left edge.
   avatarPinned: number
+  // Tab bar (tabs mode): label cap in terminal cells for the other tabs
+  // (they shrink below it to fit) and the active one; 0 = no cap.
+  tabMaxWidth: number
+  tabActiveMaxWidth: number
 }
 
 export type ThemeBorders = {
@@ -124,13 +128,20 @@ export type ThemeBorders = {
   focusedMessage: BorderStyle
   selfMessage: BorderStyle
   senderMessage: BorderStyle
+  // Tab bar frames, paired with tabBorder / tabActiveBorder. 'none'
+  // (default) keeps the bar one row with │ separators; any style on either
+  // boxes every tab (blank frame where 'none') and makes it three rows.
+  tab: BorderStyle
+  tabActive: BorderStyle
 }
 
 export type ThemeEmphasis = {
   modalTitleBold: boolean
-  // DiagnosticsModal subsection labels, ChatList "Chats" header,
-  // MessagePane cozy chat-name header.
+  // DiagnosticsModal subsection labels, MessagePane cozy chat-name header,
+  // HeaderBar app label, TailPanels and theme editor headings.
   sectionHeadingBold: boolean
+  // ChatList group headers (Favorites, Chats, Teams, ...).
+  chatListGroupHeaderBold: boolean
   // ChatList account header (several accounts open).
   accountHeaderBold: boolean
   // ChatList cross-account Favorites header (several accounts open).
@@ -203,6 +214,14 @@ export type Theme = {
   messageFocusText: string | null
   messageFocusBackground: string | null
   selectedRowBackground: string | null
+  // Tab bar (tabs mode). null: text = mutedText / selected, no background,
+  // frames = border / borderActive, │ separators (tabBorder) = mutedText.
+  tabText: string | null
+  tabBackground: string | null
+  tabBorder: string | null
+  tabActiveText: string | null
+  tabActiveBackground: string | null
+  tabActiveBorder: string | null
   presence: PresenceMap
   layout: ThemeLayout
   borders: ThemeBorders
@@ -246,6 +265,8 @@ const LAYOUT_DEFAULT: ThemeLayout = {
   avatarIndent: 0,
   senderPinned: 0,
   avatarPinned: 0,
+  tabMaxWidth: 24,
+  tabActiveMaxWidth: 0,
 }
 
 const BORDERS_DEFAULT: ThemeBorders = {
@@ -256,11 +277,14 @@ const BORDERS_DEFAULT: ThemeBorders = {
   focusedMessage: 'none',
   selfMessage: 'none',
   senderMessage: 'none',
+  tab: 'none',
+  tabActive: 'none',
 }
 
 const EMPHASIS_DEFAULT: ThemeEmphasis = {
   modalTitleBold: true,
   sectionHeadingBold: true,
+  chatListGroupHeaderBold: true,
   accountHeaderBold: true,
   crossFavoritesHeaderBold: true,
   selectedBold: true,
@@ -328,6 +352,12 @@ const DARK: Theme = {
   messageFocusText: 'cyan',
   messageFocusBackground: null,
   selectedRowBackground: '#262626',
+  tabText: null,
+  tabBackground: null,
+  tabBorder: null,
+  tabActiveText: null,
+  tabActiveBackground: null,
+  tabActiveBorder: null,
   presence: PRESENCE_DARK,
   layout: LAYOUT_DEFAULT,
   borders: BORDERS_DEFAULT,
@@ -377,6 +407,12 @@ const LIGHT: Theme = {
   messageFocusText: 'blue',
   messageFocusBackground: null,
   selectedRowBackground: '#e6e6e6',
+  tabText: null,
+  tabBackground: null,
+  tabBorder: null,
+  tabActiveText: null,
+  tabActiveBackground: null,
+  tabActiveBorder: null,
   presence: PRESENCE_DARK,
   layout: LAYOUT_DEFAULT,
   borders: BORDERS_DEFAULT,
@@ -432,6 +468,12 @@ export type PartialTheme = {
   messageFocusText?: string | null
   messageFocusBackground?: string | null
   selectedRowBackground?: string | null
+  tabText?: string | null
+  tabBackground?: string | null
+  tabBorder?: string | null
+  tabActiveText?: string | null
+  tabActiveBackground?: string | null
+  tabActiveBorder?: string | null
   presence?: Partial<PresenceMap>
   layout?: Partial<ThemeLayout>
   borders?: Partial<ThemeBorders>

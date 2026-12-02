@@ -700,7 +700,7 @@ export function ChatList({ listPaneWidth = LIST_PANE_WIDTH_DEFAULT }: { listPane
                 bold={
                   cross
                     ? theme.emphasis.crossFavoritesHeaderBold
-                    : theme.emphasis.sectionHeadingBold
+                    : theme.emphasis.chatListGroupHeaderBold
                 }
                 color={isSelected ? theme.selected : restColor}
                 backgroundColor={hdrBg}

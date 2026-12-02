@@ -80,7 +80,7 @@ import { pickerAnchorCol } from './pickerAnchor'
 import type { InlineImageSlots } from './inlineImageLayout'
 import { localTime } from './localTime'
 import { fs, fsTall, textSizingSupported } from './textSizing'
-import { TabBar, useTabBarShown } from './TabBar'
+import { TabBar, useTabBarRows } from './TabBar'
 
 export { effectiveSenderName, isRenderableMessage } from './renderableMessage'
 
@@ -135,9 +135,10 @@ export function MessagePane(props: {
   const showSenderNames = useAppState((s) => s.settings.showSenderNamesInPane)
   const showOwnName = useAppState((s) => s.settings.showOwnNameInPane)
   const shortNames = useAppState((s) => s.settings.messagePaneShortNames)
-  const showChatNameHeader = useAppState((s) => s.settings.showChatNameHeader)
-  // Tabs mode with a tab open: the tab bar takes the pane's top line.
-  const tabBarRows = useTabBarShown() ? 1 : 0
+  // Tabs mode with a tab open: the tab bar takes the pane's top line(s) and,
+  // its active tab naming the conversation, replaces the chat name header.
+  const tabBarRows = useTabBarRows()
+  const showChatNameHeader = useAppState((s) => s.settings.showChatNameHeader) && tabBarRows === 0
   const reactionDisplayMode = useAppState((s) => s.settings.showReactions)
   const inputZone = useAppState((s) => s.inputZone)
   const searchQuery = useAppState((s) => s.messageSearchQuery)

@@ -30,6 +30,7 @@ export type EditorSection =
   | 'General'
   | 'Modals'
   | 'Chat list'
+  | 'Tabs'
   | 'Sender & time'
   | 'Message text'
   | 'Focused message'
@@ -201,6 +202,7 @@ export const FIELDS: readonly EditableField[] = [
   num('layout', 'chatListIndent', 'Indent', 'Chat list', 0, 6),
   num('layout', 'chatListGap', 'Gap', 'Chat list', 0, 3),
   color('accountHeader', 'Account header', 'Chat list', true),
+  bool('chatListGroupHeaderBold', 'Group header bold', 'Chat list'),
   bool('accountHeaderBold', 'Account header bold', 'Chat list'),
   num('layout', 'accountGap', 'Account gap', 'Chat list', 0, 3),
   color('crossFavoritesHeader', 'Cross-account favorites header', 'Chat list', true),
@@ -220,6 +222,17 @@ export const FIELDS: readonly EditableField[] = [
     step: 2,
     nullLabel: 'auto',
   },
+  // — Tabs —
+  color('tabText', 'Tab text', 'Tabs', true),
+  color('tabBackground', 'Tab bg', 'Tabs', true),
+  border('tab', 'Tab border', 'Tabs'),
+  color('tabBorder', 'Tab border color', 'Tabs', true),
+  num('layout', 'tabMaxWidth', 'Tab max width', 'Tabs', 0, 80),
+  color('tabActiveText', 'Active tab text', 'Tabs', true),
+  color('tabActiveBackground', 'Active tab bg', 'Tabs', true),
+  border('tabActive', 'Active tab border', 'Tabs'),
+  color('tabActiveBorder', 'Active tab border color', 'Tabs', true),
+  num('layout', 'tabActiveMaxWidth', 'Active tab max width', 'Tabs', 0, 80),
   // — Sender & time —
   num('fontSize', 'paneHeader', 'Chat header size', 'Sender & time', 50, 100, 10),
   color('sender', 'Sender', 'Sender & time', true),

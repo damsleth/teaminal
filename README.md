@@ -156,7 +156,7 @@ warnings and fall back to defaults.
 | `chatListShortNames`           | boolean              | `false` | Show first names in chat list rows.                                                      |
 | `chatListPreviewLines`         | 0–3                  |     `1` | Last-message preview lines under each chat list row (0 = off). Shorter previews use fewer lines. Replaces `showMessagePreviews` (`false` reads as 0). |
 | `messagePaneShortNames`        | boolean              |  `true` | Show first names in the message-pane sender column.                                      |
-| `showChatNameHeader`           | boolean              | `false` | Show the conversation name (1:1 partner, group chat, or team · # channel) above the messages. |
+| `showChatNameHeader`           | boolean              | `false` | Show the conversation name (1:1 partner, group chat, or team · # channel) above the messages. Not shown in tabs mode, where the active tab carries the name. |
 | `showPresenceInList`           | boolean              |  `true` | Show presence dots in the chat list when available.                                      |
 | `showFavorites` | boolean | `true` | Show the Favorites sections in the chat list. Off lists favorites in their normal sections and keeps them stored. Also in the menu as **Chat list → Show favorites**. |
 | `favoritesByAccount` | object | `{}` | Favorites per account, written by `f`: profile alias (`""` for the owa-piggy default profile) → list of `chat:<chatId>` / `channel:<teamId>/<channelId>`. Stored locally only; nothing is written to Teams. |
@@ -272,6 +272,14 @@ subset of these keys is accepted:
   "unreadRow": "yellow", // unread chat names
   "systemEvent": "gray", // "Ada joined the chat" lines
   "errorText": "red", // also warnText, infoText
+  // Conversation tab bar (tabs mode); null = mutedText / selected text, no
+  // background, border / borderActive frames, mutedText │ separators:
+  "tabText": null,
+  "tabBackground": null,
+  "tabBorder": null,
+  "tabActiveText": "black",
+  "tabActiveBackground": "cyan",
+  "tabActiveBorder": null,
   // Per-presence colors:
   "presence": { "Available": "greenBright", "DoNotDisturb": "red" },
   // Paddings / margins (non-negative integers):
@@ -292,6 +300,8 @@ subset of these keys is accepted:
     "avatarPinned": 0, // 1 = profile picture sits beside the message, following the conversation width
     "dateMarkerIndent": 0, // extra indent of the day separator ("Today")
     "messageMaxWidth": 100, // conversation column width, % of the pane, centered (10-100, steps of 10)
+    "tabMaxWidth": 24, // label cap of the other tabs, in columns; they shrink below it so more tabs fit (0 = no cap)
+    "tabActiveMaxWidth": 0, // label cap of the active tab (0 = full title)
   },
   // Border styles (none | single | double | round | bold | classic | singleDouble | doubleSingle | arrow):
   "borders": {
@@ -303,6 +313,8 @@ subset of these keys is accepted:
     "focusedMessage": "bold", // focused message, color messageFocusBorder
     "selfMessage": "none", // your messages, color selfMessageBorder
     "senderMessage": "none", // other people's messages, color senderMessageBorder
+    "tab": "none", // conversation tabs, color tabBorder; any style here or on
+    "tabActive": "none", // tabActive boxes every tab and makes the bar 3 rows (color tabActiveBorder)
   },
   // Any color except the presence colors can be null ("none"): text and lines get no color of their own
   // (the terminal's, or the surrounding text's), backgrounds none, and
@@ -310,7 +322,8 @@ subset of these keys is accepted:
   // Per-role bold (true/false):
   "emphasis": {
     "modalTitleBold": true,
-    "sectionHeadingBold": true,
+    "sectionHeadingBold": true, // modal / panel headings, the "teaminal" label, the chat name header
+    "chatListGroupHeaderBold": true, // chat list group headers (Favorites, Chats, Teams)
     "selectedBold": true,
     "focusedBold": true, // focused message body
     "dateMarkerBold": true, // day separator ("Today", "Fri, May 15")

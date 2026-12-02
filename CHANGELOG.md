@@ -6,6 +6,28 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Theme settings for the conversation tab bar, in the theme editor's new
+  **Tabs** section or a theme file: text, background and border color for
+  the tabs and for the active tab (`tabText`, `tabBackground`, `tabBorder`,
+  `tabActiveText`, `tabActiveBackground`, `tabActiveBorder`), border styles
+  (`borders.tab`, `borders.tabActive`; any style boxes the tabs and makes
+  the bar three rows tall) and label widths (`layout.tabMaxWidth`,
+  `layout.tabActiveMaxWidth`).
+- `emphasis.chatListGroupHeaderBold` (theme editor **Chat list → Group
+  header bold**): bold on the chat list group headers (Favorites, Chats,
+  Teams), separate from the account headers and the other section headings.
+
+### Changed
+
+- Tabs mode: the active tab shows its full conversation name, and the
+  other tabs shrink (to six characters at the least) before any drop off
+  the bar. The chat name header is no longer drawn above the messages
+  there, since the active tab carries the name.
+- Chat list group headers no longer follow `emphasis.sectionHeadingBold`;
+  they follow the new `emphasis.chatListGroupHeaderBold` (bold by default).
+
 ## [0.29.0] - 2026-11-27
 
 ### Added

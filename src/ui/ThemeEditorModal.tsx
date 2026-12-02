@@ -535,7 +535,7 @@ function ThemePreview(props: {
       backgroundColor={theme.appBackground ?? bg}
     >
       {/* Chat list */}
-      <Text color={theme.text} bold={theme.emphasis.sectionHeadingBold}>
+      <Text color={theme.text} bold={theme.emphasis.chatListGroupHeaderBold}>
         {fs('Chats', theme.fontSize.chatListHeader, tight)}
       </Text>
       <Box

@@ -100,6 +100,12 @@ export type ThemeColorOverrides = {
   messageFocusText?: string | null
   messageFocusBackground?: string | null
   selectedRowBackground?: string | null
+  tabText?: string | null
+  tabBackground?: string | null
+  tabBorder?: string | null
+  tabActiveText?: string | null
+  tabActiveBackground?: string | null
+  tabActiveBorder?: string | null
 }
 
 export type ThemeOverrides = ThemeColorOverrides & {
@@ -123,6 +129,8 @@ export type ThemeOverrides = ThemeColorOverrides & {
     avatarIndent: number
     senderPinned: number
     avatarPinned: number
+    tabMaxWidth: number
+    tabActiveMaxWidth: number
   }>
   borders?: Partial<{
     panel: BorderStyleName
@@ -132,11 +140,14 @@ export type ThemeOverrides = ThemeColorOverrides & {
     focusedMessage: BorderStyleName
     selfMessage: BorderStyleName
     senderMessage: BorderStyleName
+    tab: BorderStyleName
+    tabActive: BorderStyleName
   }>
   emphasis?: Partial<{
     modalTitleBold: boolean
     sectionHeadingBold: boolean
     accountHeaderBold: boolean
+    chatListGroupHeaderBold: boolean
     crossFavoritesHeaderBold: boolean
     selectedBold: boolean
     focusedBold: boolean
