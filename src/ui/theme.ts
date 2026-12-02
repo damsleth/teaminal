@@ -82,7 +82,7 @@ export type ThemeLayout = {
   // ChatList: blank rows after each chat/channel row.
   chatListGap: number
   // ChatList, several accounts open: blank rows above each account header
-  // (after the previous account's block, or the cross-account favorites).
+  // (after the previous account's block, or the consolidated favorites).
   accountGap: number
   // MessagePane: columns of background color on each side of a message body
   // (focus / self-message background). Reserved on every body so focusing
@@ -144,7 +144,7 @@ export type ThemeEmphasis = {
   chatListGroupHeaderBold: boolean
   // ChatList account header (several accounts open).
   accountHeaderBold: boolean
-  // ChatList cross-account Favorites header (several accounts open).
+  // ChatList consolidated Favorites header (consolidateFavorites).
   crossFavoritesHeaderBold: boolean
   // ChatList / MenuModal / AccountsModal / NewChatPrompt selected rows.
   selectedBold: boolean
@@ -200,7 +200,7 @@ export type Theme = {
   // Chat list account header (several accounts open); null = the
   // terminal's text color.
   accountHeader: string | null
-  // Header of the cross-account Favorites block; null = the terminal's text
+  // Header of the consolidated Favorites block; null = the terminal's text
   // color.
   crossFavoritesHeader: string | null
   systemEvent: string

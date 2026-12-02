@@ -182,8 +182,8 @@ export function tenantSuffix(upn: string | null | undefined): string {
   return upn && at >= 0 && at < upn.length - 1 ? ` · ${upn.slice(at + 1)}` : ''
 }
 
-// A cross-account favorite names its account after the label, as the pane
-// title does (` · alpha`).
+// A row of the consolidated Favorites block names its account after the
+// label, as the pane title does (` · alpha`).
 function accountSuffix(item: SelectableItem): string {
   return (item.kind === 'chat' || item.kind === 'channel') &&
     item.favorite === 'crossFavorites' &&
@@ -280,7 +280,6 @@ export function ChatList({ listPaneWidth = LIST_PANE_WIDTH_DEFAULT }: { listPane
   const chatListCollapsedSections = useAppState((s) => s.settings.chatListCollapsedSections)
   const showFavorites = useAppState((s) => s.settings.showFavorites)
   const favoritesByAccount = useAppState((s) => s.settings.favoritesByAccount)
-  const crossAccountFavorites = useAppState((s) => s.settings.crossAccountFavorites)
   const account = useAppState((s) => s.account)
   const shortNames = useAppState((s) => s.settings.chatListShortNames)
   const previewLines = useAppState((s) => s.settings.chatListPreviewLines)
@@ -343,10 +342,7 @@ export function ChatList({ listPaneWidth = LIST_PANE_WIDTH_DEFAULT }: { listPane
       },
       filter,
       expandedChatSections,
-      favorites: favoritesFor(
-        { showFavorites, favoritesByAccount, crossAccountFavorites },
-        account,
-      ),
+      favorites: favoritesFor({ showFavorites, favoritesByAccount }, account),
     })
   }, [
     me,
@@ -362,7 +358,6 @@ export function ChatList({ listPaneWidth = LIST_PANE_WIDTH_DEFAULT }: { listPane
     expandedChatSections,
     showFavorites,
     favoritesByAccount,
-    crossAccountFavorites,
     account,
     unified,
   ])

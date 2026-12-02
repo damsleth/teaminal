@@ -480,14 +480,13 @@ describe('unified sidebar (M2 F.3)', () => {
     )
   })
 
-  test('Ctrl+F moves the row to the cross-account block; h / Enter collapse and reopen it', () => {
-    const u = unified()
+  test('consolidateFavorites: f moves the row to the top block; h / Enter collapse and reopen it', () => {
+    const u = unified({}, {}, { consolidateFavorites: true })
     // account:alpha, alpha a, alpha b, account:beta, beta a
     for (let i = 0; i < 4; i++) u.press('j')
-    u.press('f', { ctrl: true })
+    u.press('f')
     expect(u.swaps).toEqual([])
-    expect(u.store.get().settings.crossAccountFavorites).toEqual({ beta: ['chat:a'] })
-    expect(u.store.get().settings.favoritesByAccount).toEqual({})
+    expect(u.store.get().settings.favoritesByAccount).toEqual({ beta: ['chat:a'] })
     const list = () => visibleList(unifiedListInput(u.store.get())!)
     expect(list()[0]).toMatchObject({ kind: 'section', section: 'crossFavorites' })
     expect(list()[1]).toMatchObject({ kind: 'chat', alias: 'beta', favorite: 'crossFavorites' })
@@ -509,19 +508,20 @@ describe('unified sidebar (M2 F.3)', () => {
   })
 
   test('favoriting into a collapsed Favorites expands it, so the cursor stays on the row', () => {
-    const u = unified()
-    u.store.set((s) => ({
-      settings: {
-        ...s.settings,
-        crossAccountFavorites: { alpha: ['chat:a'] },
+    const u = unified(
+      {},
+      {},
+      {
+        consolidateFavorites: true,
+        favoritesByAccount: { alpha: ['chat:a'] },
         chatListCollapsedSections: { crossFavorites: true },
       },
-    }))
+    )
     const list = () => visibleList(unifiedListInput(u.store.get())!)
     const at = list().findIndex((it) => it.kind === 'chat' && it.alias === 'beta')
     u.store.set({ cursor: at, cursorKey: null })
     const key = `${betaId}/chat:${(list()[at] as { chat: { id: string } }).chat.id}`
-    u.press('f', { ctrl: true })
+    u.press('f')
     expect(u.store.get().settings.chatListCollapsedSections).toEqual({})
     expect(u.store.get().cursorKey).toBe(key)
     const now = resolveCursor(list(), list().length, u.store.get().cursorKey, u.store.get().cursor)
@@ -721,8 +721,6 @@ describe('f: favorites', () => {
     })
     handleListKeys({ input: 'f', key: makeKey() }, ctx)
     expect(store.get().settings.favoritesByAccount).toEqual({ '': ['channel:t1/g'] })
-    handleListKeys({ input: 'f', key: makeKey({ ctrl: true }) }, ctx)
-    expect(store.get().settings.crossAccountFavorites).toEqual({ '': ['channel:t1/g'] })
     handleListKeys({ input: '.', key: makeKey() }, ctx)
     expect(store.get().modal).toMatchObject({
       kind: 'context-menu',
@@ -930,10 +928,14 @@ describe('mouse actions: activateListRow / toggleListHeader', () => {
       expect(u.store.get().settings.chatListCollapsedSections).toEqual({})
     })
 
-    test('the cross-account Favorites header and an alias-scoped section toggle', () => {
+    test('the consolidated Favorites header and an alias-scoped section toggle', () => {
       const u = unified(
         {},
-        { crossAccountFavorites: { beta: ['chat:a'] }, chatListGroupByType: true },
+        {
+          consolidateFavorites: true,
+          favoritesByAccount: { beta: ['chat:a'] },
+          chatListGroupByType: true,
+        },
       )
       expect(toggleListHeader(u.ctx(), 'section:crossFavorites')).toBe(true)
       expect(u.store.get().settings.chatListCollapsedSections).toEqual({ crossFavorites: true })

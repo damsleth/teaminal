@@ -3,12 +3,15 @@
 // the composer, the filter, prompts or modals either.
 //
 //   Ctrl+T     flip settings.conversationMode (single <-> tabs), any mode
-//   [ / ]      previous / next tab, wrapping          (tabs mode)
+//   Ctrl+H / Ctrl+L  previous / next tab, wrapping    (tabs mode)
 //   1-9        that tab                               (tabs mode)
 //   Ctrl+W     close the active tab                   (tabs mode)
 //
 // In single mode the tab keys pass through, so they do what they did before.
+// Without the kitty keyboard protocol Ctrl+H arrives as Backspace (^H) and
+// can't be told apart from it, so there Backspace steps back a tab too.
 
+import { kittyKeyboardEnabled } from '../kittyKeyboard'
 import { owaProfile } from '../../account'
 import { warn } from '../../log'
 import { activeTabIndex, neighbourTab, stepTab, tabIndex, tabsOn } from '../../state/tabs'
@@ -88,11 +91,14 @@ export function handleTabKeys({ input, key }: RawKey, ctx: TabKeysCtx): KeyResul
     closeActiveTab(store, toForeground)
     return 'handled'
   }
-  if (key.ctrl || key.meta) return 'pass'
-  if (input === '[' || input === ']') {
-    stepToTab(store, input === ']' ? 1 : -1, toForeground)
+  if (
+    (key.ctrl && (input === 'h' || input === 'l')) ||
+    (key.backspace && !kittyKeyboardEnabled())
+  ) {
+    stepToTab(store, input === 'l' ? 1 : -1, toForeground)
     return 'handled'
   }
+  if (key.ctrl || key.meta) return 'pass'
   if (input.length === 1 && input >= '1' && input <= '9') {
     switchToTab(store, Number(input) - 1, toForeground)
     return 'handled'

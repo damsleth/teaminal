@@ -45,6 +45,7 @@ export type ToggleKey =
   | 'showChatNameHeader'
   | 'showPresenceInList'
   | 'showFavorites'
+  | 'consolidateFavorites'
   | 'showTimestampsInPane'
   | 'centerDateMarkers'
   | 'messageAvatars'
@@ -279,6 +280,12 @@ export const ROOT_MENU: MenuItem[] = [
         label: 'Show favorites',
         action: { kind: 'toggle-setting', key: 'showFavorites' },
         hint: 'f marks a chat or channel',
+      },
+      {
+        id: 'consolidateFavorites',
+        label: 'Consolidate favorites',
+        action: { kind: 'toggle-setting', key: 'consolidateFavorites' },
+        hint: 'one Favorites block for all accounts',
       },
       {
         id: 'chatListThumbnails',
@@ -624,6 +631,7 @@ export function cycleSetting<K extends ToggleKey>(
     case 'showChatNameHeader':
     case 'showPresenceInList':
     case 'showFavorites':
+    case 'consolidateFavorites':
     case 'centerDateMarkers':
     case 'showSenderNamesInPane':
     case 'showOwnNameInPane':
@@ -694,6 +702,7 @@ export function renderSettingValue<K extends ToggleKey>(key: K, value: Settings[
     case 'showChatNameHeader':
     case 'showPresenceInList':
     case 'showFavorites':
+    case 'consolidateFavorites':
     case 'centerDateMarkers':
     case 'showSenderNamesInPane':
     case 'showOwnNameInPane':

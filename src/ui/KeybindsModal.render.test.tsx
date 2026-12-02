@@ -26,7 +26,7 @@ test('keybinds table is windowed to the terminal height', () => {
 test('the tab keys are listed', () => {
   const rows = BINDINGS.map((b) => `${b.keys} | ${b.when} | ${b.action}`)
   expect(rows).toContain('Ctrl+T | list / chat | conversation tabs on / off')
-  expect(rows).toContain('[ / ] | list / chat (tabs) | previous / next tab')
+  expect(rows).toContain('Ctrl+H / Ctrl+L | list / chat (tabs) | previous / next tab')
   expect(rows).toContain('1-9 | list / chat (tabs) | go to that tab')
   expect(rows).toContain('Ctrl+W | list / chat (tabs) | close the tab')
 })

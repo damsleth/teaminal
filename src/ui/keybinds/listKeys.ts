@@ -287,16 +287,15 @@ export function handleListKeys({ input, key }: RawKey, ctx: ListKeysCtx): KeyRes
       if (bringToFront(store, cursorAlias(ctx), ctx.toForeground)) openNewChatPrompt(ctx.filter)
       return 'handled'
     }
-    // f toggles the chat or channel row in its own account's favorites,
-    // Ctrl+F in the cross-account favorites (still keyed by the row's
-    // account; no account switch). The row keeps its key as it moves between
-    // sections, so the cursor goes with it. Other rows: nothing.
-    if ((input === 'f' && !key.ctrl) || (key.ctrl && ch === 'f')) {
+    // f toggles the chat or channel row in its own account's favorites. The
+    // row keeps its key as it moves between sections, so the cursor goes
+    // with it. Other rows: nothing.
+    if (input === 'f' && !key.ctrl) {
       const safe = resolveCursor(visible, selectableCount, ctx.cursorKey ?? null, ctx.cursor)
       const target = favoriteTarget(store, visible[safe])
       if (target) {
         store.set(cursorAt(visible, safe))
-        toggleFavorite(store, key.ctrl ? 'crossAccountFavorites' : 'favoritesByAccount', target)
+        toggleFavorite(store, target)
       }
       return 'handled'
     }
@@ -455,8 +454,8 @@ export function activateListRow(ctx: ListKeysCtx, key: string, opts: { enter: bo
     return
   }
   const headerKey = collapseKeyFor(it)
-  // The cross-account block's header is untagged but only exists in the
-  // unified sidebar.
+  // The consolidated Favorites block's header is untagged but only exists in
+  // the unified sidebar.
   const unifiedHeader =
     it.alias !== undefined || (it.kind === 'section' && it.section === 'crossFavorites')
   if (headerKey && unifiedHeader) {
@@ -514,7 +513,7 @@ export function activateListRow(ctx: ListKeysCtx, key: string, opts: { enter: bo
 }
 
 // A click on a header row: collapse it when expanded, expand it (as Enter
-// does) when collapsed. Covers account, section (incl. the cross-account
+// does) when collapsed. Covers account, section (incl. the consolidated
 // Favorites block) and team headers; a failed account header opens the
 // Accounts modal, as Enter does. While a filter lifts collapse the click does
 // nothing, rather than store a change nobody can see. False when `key` is

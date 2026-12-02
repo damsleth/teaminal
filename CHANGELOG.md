@@ -18,6 +18,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 - `emphasis.chatListGroupHeaderBold` (theme editor **Chat list → Group
   header bold**): bold on the chat list group headers (Favorites, Chats,
   Teams), separate from the account headers and the other section headings.
+- `consolidateFavorites` (**Settings → Chat list → Consolidate favorites**):
+  with several accounts open, every account's favorites show in one
+  Favorites block above all accounts instead of a section per account.
 
 ### Changed
 
@@ -27,6 +30,16 @@ adheres to [Semantic Versioning](https://semver.org/).
   there, since the active tab carries the name.
 - Chat list group headers no longer follow `emphasis.sectionHeadingBold`;
   they follow the new `emphasis.chatListGroupHeaderBold` (bold by default).
+- Tabs mode: Ctrl+H / Ctrl+L step to the previous / next tab, replacing
+  `[` / `]`. In terminals without the kitty keyboard protocol Ctrl+H arrives
+  as Backspace, so there Backspace steps back a tab too.
+
+### Removed
+
+- The separate cross-account favorites list (Ctrl+F and its menu and
+  palette entries). Turn on `consolidateFavorites` for one block of every
+  account's favorites. Entries in an existing `crossAccountFavorites` are
+  moved into their account's `favoritesByAccount` when the config loads.
 
 ## [0.29.0] - 2026-11-27
 

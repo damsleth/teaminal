@@ -2,8 +2,8 @@
  * Flow: conversation tabs (conversationMode 'tabs')
  *
  * Single mode (the default) has no tab bar. Ctrl+T flips to tabs; every
- * conversation opened then gets a tab on the message pane's top line. `[` /
- * `]` / a digit switch tabs, a draft stays with its conversation, Ctrl+W
+ * conversation opened then gets a tab on the message pane's top line. Ctrl+H
+ * / Ctrl+L / a digit switch tabs, a draft stays with its conversation, Ctrl+W
  * closes a tab, and with two fixture accounts open each has its own tab.
  * Nothing is ever sent: the draft is left unsent.
  *
@@ -49,6 +49,10 @@ async function press(terminal: Terminal, key: string) {
   await pause()
 }
 
+// Ctrl+H / Ctrl+L as a terminal without the kitty keyboard protocol sends them.
+const PREV = '\x08'
+const NEXT = '\x0c'
+
 // The newest message of each fixture chat, shown only in its message pane.
 const ADA = 'I will read them now.'
 const DESIGN = 'The second one scans faster.'
@@ -71,7 +75,7 @@ async function openThree(terminal: Terminal) {
 test.describe('tabs: one account', () => {
   useConfig({})
 
-  test('tabs: single mode has no bar; Ctrl+T, three tabs, [ ] and digits switch', async ({
+  test('tabs: single mode has no bar; Ctrl+T, three tabs, Ctrl+H / Ctrl+L and digits switch', async ({
     terminal,
   }) => {
     await expect(terminal.getByText('Ada Byron')).toBeVisible()
@@ -80,7 +84,7 @@ test.describe('tabs: one account', () => {
     let s = screen(terminal)
     expect(s).not.toContain('1 Ada Byron │')
     expect(s).not.toContain(ADA)
-    await press(terminal, ']')
+    await press(terminal, NEXT)
     await press(terminal, '1')
     expect(screen(terminal)).toContain(OPS)
 
@@ -97,15 +101,15 @@ test.describe('tabs: one account', () => {
     expect(s).toContain(OPS)
     expect(s).not.toContain(DESIGN)
 
-    // [ wraps from the first tab to the last.
-    await press(terminal, '[')
+    // Ctrl+H wraps from the first tab to the last.
+    await press(terminal, PREV)
     await expect(terminal.getByText(DESIGN)).toBeVisible()
-    await press(terminal, '[')
+    await press(terminal, PREV)
     await expect(terminal.getByText(ADA)).toBeVisible()
-    await press(terminal, ']')
+    await press(terminal, NEXT)
     await expect(terminal.getByText(DESIGN)).toBeVisible()
-    // ] wraps from the last tab to the first.
-    await press(terminal, ']')
+    // Ctrl+L wraps from the last tab to the first.
+    await press(terminal, NEXT)
     await expect(terminal.getByText(OPS)).toBeVisible()
     await press(terminal, '2')
     await expect(terminal.getByText(ADA)).toBeVisible()
@@ -152,7 +156,7 @@ test.describe('tabs: drafts and closing', () => {
     await press(terminal, '3')
     await expect(terminal.getByText(OPS)).toBeVisible()
     expect(screen(terminal)).not.toContain('see [2] and 3')
-    await press(terminal, '[')
+    await press(terminal, PREV)
     await expect(terminal.getByText(DESIGN)).toBeVisible()
     expect(screen(terminal)).not.toContain('see [2] and 3')
     await press(terminal, '1')
@@ -208,7 +212,7 @@ test.describe('tabs: two accounts', () => {
     await expect(terminal.getByText(ADA)).toBeVisible()
     let s = screen(terminal)
     expect(s).not.toContain(ADA.toUpperCase())
-    await press(terminal, ']')
+    await press(terminal, NEXT)
     await expect(terminal.getByText(ADA.toUpperCase())).toBeVisible()
     s = screen(terminal)
     expect(s).not.toContain(ADA)

@@ -101,29 +101,23 @@ test.describe('f: per-account favorites', () => {
   })
 })
 
-test.describe('Ctrl+F: cross-account favorites', () => {
-  const file = useAccounts({})
-  test('favorites: f, then Ctrl+F moves a background account’s row to the top block', async ({
+test.describe('consolidateFavorites: one block for all accounts', () => {
+  const file = useAccounts({ consolidateFavorites: true })
+  test('favorites: f on a background account’s row puts it in the block on top', async ({
     terminal,
   }) => {
     await ready(terminal)
     // alpha header, Ada, Design Sync, Ops Channel, beta header, ADA, DESIGN SYNC.
     await press(terminal, 'j', 6)
     await press(terminal, 'f')
-    await expect(terminal.getByText('▾ Favorites')).toBeVisible()
-    if (!(lineOf(terminal, '▾ beta') < lineOf(terminal, '▾ Favorites')))
-      throw new Error(`Favorites not inside beta\n${lines(terminal).join('\n')}`)
-
-    // Ctrl+F: the same row moves to the block above every account, named
-    // with its account; beta's own Favorites section is empty and goes.
-    await press(terminal, '\x06')
+    // The row moves to the block above every account, named with its account;
+    // beta's block has no Favorites section of its own.
     await expect(terminal.getByText('DESIGN SYNC · beta')).toBeVisible()
     const top = lineOf(terminal, '▾ Favorites')
     if (!(top < lineOf(terminal, '▾ alpha') && top < lineOf(terminal, 'DESIGN SYNC · beta')))
       throw new Error(`block not on top\n${lines(terminal).join('\n')}`)
     assert.equal(lines(terminal).filter((l) => l.includes('▾ Favorites')).length, 1)
-    const cfg = await waitForConfig(file, (c) => c?.crossAccountFavorites?.beta?.length === 1)
-    assert.deepEqual(cfg?.crossAccountFavorites, { beta: ['chat:seed-chat-design-sync'] })
+    const cfg = await waitForConfig(file, (c) => c?.favoritesByAccount?.beta?.length === 1)
     assert.deepEqual(cfg?.favoritesByAccount, { beta: ['chat:seed-chat-design-sync'] })
 
     // No account switch so far; Enter opens the row in beta.
@@ -136,33 +130,34 @@ test.describe('Ctrl+F: cross-account favorites', () => {
 
 test.describe('stored favorites and the palette', () => {
   const file = useAccounts({
-    favoritesByAccount: { alpha: ['chat:seed-chat-design-sync'] },
-    crossAccountFavorites: { beta: ['chat:seed-chat-ops'] },
+    consolidateFavorites: true,
+    favoritesByAccount: {
+      alpha: ['chat:seed-chat-design-sync'],
+      beta: ['chat:seed-chat-ops'],
+    },
   })
-  test('favorites: start on the first favorite; the palette removes a cross-account one', async ({
+  test('favorites: start on the first favorite; the palette removes one from the block', async ({
     terminal,
   }) => {
     await ready(terminal)
+    // Both accounts' favorites in the one block on top.
+    await expect(terminal.getByText('Design Sync · alpha')).toBeVisible()
     await expect(terminal.getByText('OPS CHANNEL · beta')).toBeVisible()
-    // The block on top and alpha's own section.
-    assert.equal(lines(terminal).filter((l) => l.includes('▾ Favorites')).length, 2)
+    assert.equal(lines(terminal).filter((l) => l.includes('▾ Favorites')).length, 1)
     // The cursor starts on the block's first row, not its (expanded) header.
     terminal.submit()
-    await expect(terminal.getByText('beta · j/k msg')).toBeVisible()
-    await expect(terminal.getByText('GOOD, LEAVE THE MONITOR OPEN.')).toBeVisible()
+    await expect(terminal.getByText('Two compact layout options landed.')).toBeVisible()
 
     // Back in the list, the palette acts on the cursor row.
     await press(terminal, 'h')
     await press(terminal, '\x10') // Ctrl+P
-    for (const ch of 'remove from cross') await press(terminal, ch, 1)
-    await expect(terminal.getByText('Remove from cross-account favorites')).toBeVisible()
+    for (const ch of 'remove from fav') await press(terminal, ch, 1)
+    await expect(terminal.getByText('Remove from favorites')).toBeVisible()
     terminal.submit()
-    await expect(terminal.getByText('OPS CHANNEL · beta')).not.toBeVisible()
-    await expect(terminal.getByText('OPS CHANNEL')).toBeVisible()
-    assert.equal(lines(terminal).filter((l) => l.includes('▾ Favorites')).length, 1)
-    const cfg = await waitForConfig(file, (c) => c && !c.crossAccountFavorites?.beta)
-    assert.deepEqual(cfg?.crossAccountFavorites, {})
-    assert.deepEqual(cfg?.favoritesByAccount, { alpha: ['chat:seed-chat-design-sync'] })
+    await expect(terminal.getByText('Design Sync · alpha')).not.toBeVisible()
+    await expect(terminal.getByText('OPS CHANNEL · beta')).toBeVisible()
+    const cfg = await waitForConfig(file, (c) => c && !c.favoritesByAccount?.alpha)
+    assert.deepEqual(cfg?.favoritesByAccount, { beta: ['chat:seed-chat-ops'] })
   })
 })
 

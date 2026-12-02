@@ -466,7 +466,7 @@ describe('Settings ↔ config.json parity', () => {
     showPresenceInList: !defaultSettings.showPresenceInList,
     showFavorites: !defaultSettings.showFavorites,
     favoritesByAccount: { 'profile-a': ['chat:c1', 'channel:t1/ch1'], '': ['chat:c2'] },
-    crossAccountFavorites: { 'profile-b': ['chat:c3'] },
+    consolidateFavorites: !defaultSettings.consolidateFavorites,
     showTimestampsInPane: 'transient',
     centerDateMarkers: !defaultSettings.centerDateMarkers,
     messageAvatars: 'large',
@@ -578,6 +578,19 @@ describe('Settings ↔ config.json parity', () => {
     expect(settings.chatRoutingByAccount).toEqual({ good: 'ic3-only' })
     expect(warnings.some((w) => w.includes('alsoBad'))).toBe(true)
     expect(warnings.some((w) => w.includes('bad'))).toBe(true)
+  })
+
+  test('merges the legacy crossAccountFavorites into favoritesByAccount', () => {
+    const warnings: string[] = []
+    const s = mergeSettings(
+      {
+        crossAccountFavorites: { a: ['chat:x', 'chat:y'], b: ['chat:z'] },
+        favoritesByAccount: { a: ['chat:y', 'chat:w'] },
+      },
+      warnings,
+    )
+    expect(s.favoritesByAccount).toEqual({ a: ['chat:y', 'chat:w', 'chat:x'], b: ['chat:z'] })
+    expect(warnings).toEqual([])
   })
 
   test('migrates legacy audienceByAccount to chatRoutingByAccount (+fallback modes)', () => {

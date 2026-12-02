@@ -50,7 +50,7 @@ export function contextMenuEntries(
   },
 ): ContextMenuEntry[] {
   const { store } = deps
-  // The favorite toggles of a chat or channel row, in its own account.
+  // The favorite toggle of a chat or channel row, in its own account.
   const favoriteEntries = (alias: string | undefined, id: string): ContextMenuEntry[] => {
     const account = favoriteAccount(store, alias)
     if (account === null) return []
@@ -58,19 +58,9 @@ export function contextMenuEntries(
     return [
       {
         id: 'favorite',
-        label: isFavorite(state.settings, 'favoritesByAccount', t)
-          ? 'Remove from favorites'
-          : 'Add to favorites',
+        label: isFavorite(state.settings, t) ? 'Remove from favorites' : 'Add to favorites',
         key: 'f',
-        run: () => toggleFavorite(store, 'favoritesByAccount', t),
-      },
-      {
-        id: 'cross-favorite',
-        label: isFavorite(state.settings, 'crossAccountFavorites', t)
-          ? 'Remove from cross-account favorites'
-          : 'Add to cross-account favorites',
-        key: 'Ctrl+F',
-        run: () => toggleFavorite(store, 'crossAccountFavorites', t),
+        run: () => toggleFavorite(store, t),
       },
     ]
   }

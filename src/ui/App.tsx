@@ -72,7 +72,6 @@ import {
   favoriteTarget,
   isFavorite,
   toggleFavorite,
-  type FavoriteList,
   type FavoriteTarget,
   type ToForeground,
 } from './keybinds/itemActions'
@@ -206,7 +205,6 @@ export function App() {
   const nameByUserId = useAppState((s) => s.nameByUserId)
   const showFavorites = useAppState((s) => s.settings.showFavorites)
   const favoritesByAccount = useAppState((s) => s.settings.favoritesByAccount)
-  const crossAccountFavorites = useAppState((s) => s.settings.crossAccountFavorites)
   const account = useAppState((s) => s.account)
   const conversationTabs = useAppState(tabsOn)
 
@@ -463,13 +461,13 @@ export function App() {
       {
         id: 'next-tab',
         title: 'Next tab',
-        keys: ']',
+        keys: 'Ctrl+L',
         run: () => stepToTab(store, 1, toForeground),
       },
       {
         id: 'previous-tab',
         title: 'Previous tab',
-        keys: '[',
+        keys: 'Ctrl+H',
         run: () => stepToTab(store, -1, toForeground),
       },
       {
@@ -489,27 +487,16 @@ export function App() {
     const row = listCursorRow(listCtx)
     const t: FavoriteTarget | null = favoriteTarget(store, row)
     if (!row || !t) return []
-    // Pin the row first, so the cursor goes with it when it moves.
-    const toggle = (list: FavoriteList) => {
-      store.set({ cursorKey: selectableKey(row) })
-      toggleFavorite(store, list, t)
-    }
     return [
       {
         id: 'favorite',
-        title: isFavorite(store.get().settings, 'favoritesByAccount', t)
-          ? 'Remove from favorites'
-          : 'Add to favorites',
+        title: isFavorite(store.get().settings, t) ? 'Remove from favorites' : 'Add to favorites',
         keys: 'f',
-        run: () => toggle('favoritesByAccount'),
-      },
-      {
-        id: 'cross-favorite',
-        title: isFavorite(store.get().settings, 'crossAccountFavorites', t)
-          ? 'Remove from cross-account favorites'
-          : 'Add to cross-account favorites',
-        keys: 'Ctrl+F',
-        run: () => toggle('crossAccountFavorites'),
+        // Pin the row first, so the cursor goes with it when it moves.
+        run: () => {
+          store.set({ cursorKey: selectableKey(row) })
+          toggleFavorite(store, t)
+        },
       },
     ]
   }
@@ -533,7 +520,7 @@ export function App() {
     },
     filter,
     expandedChatSections,
-    favorites: favoritesFor({ showFavorites, favoritesByAccount, crossAccountFavorites }, account),
+    favorites: favoritesFor({ showFavorites, favoritesByAccount }, account),
     cursor,
     cursorKey,
     focus,

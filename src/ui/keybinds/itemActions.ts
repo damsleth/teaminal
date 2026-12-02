@@ -135,10 +135,6 @@ export function openChat(
   openFocus(store, { kind: 'chat', chatId }, alias, toForeground)
 }
 
-// The favorites list `f` (an account's own) or Ctrl+F (cross-account)
-// toggles.
-export type FavoriteList = 'favoritesByAccount' | 'crossAccountFavorites'
-
 // What a favorite toggle acts on: an account's key (favoritesKey) and an
 // item id (favoriteId).
 export type FavoriteTarget = { account: string; id: string }
@@ -162,23 +158,19 @@ export function favoriteTarget(
   return id && account !== null ? { account, id } : null
 }
 
-export function isFavorite(settings: Settings, list: FavoriteList, t: FavoriteTarget): boolean {
-  return settings[list][t.account]?.includes(t.id) ?? false
+export function isFavorite(settings: Settings, t: FavoriteTarget): boolean {
+  return settings.favoritesByAccount[t.account]?.includes(t.id) ?? false
 }
 
-// Adds or removes the item in that account's list, in the store and in
+// Adds or removes the item in its account's favorites, in the store and in
 // config.json. Local only: nothing is written to Teams. Persistence is
 // fire-and-forget, as for collapsed sections.
-export function toggleFavorite(
-  store: Store<AppState>,
-  list: FavoriteList,
-  t: FavoriteTarget,
-): void {
+export function toggleFavorite(store: Store<AppState>, t: FavoriteTarget): void {
   let next: Record<string, string[]> = {}
   let collapsed: Record<string, boolean> = {}
   store.set((s) => {
-    const ids = s.settings[list][t.account] ?? []
-    next = { ...s.settings[list] }
+    const ids = s.settings.favoritesByAccount[t.account] ?? []
+    next = { ...s.settings.favoritesByAccount }
     const kept = ids.filter((id) => id !== t.id)
     if (kept.length < ids.length && kept.length === 0) delete next[t.account]
     else next[t.account] = kept.length < ids.length ? kept : [...ids, t.id]
@@ -191,10 +183,12 @@ export function toggleFavorite(
       delete collapsed[`${encodeURIComponent(t.account)}/favorites`]
     }
     return {
-      settings: { ...s.settings, [list]: next, chatListCollapsedSections: collapsed },
+      settings: { ...s.settings, favoritesByAccount: next, chatListCollapsedSections: collapsed },
     }
   })
-  void updateSettings({ [list]: next, chatListCollapsedSections: collapsed }).catch((err) => {
-    warn('config: failed to persist favorites:', err instanceof Error ? err.message : String(err))
-  })
+  void updateSettings({ favoritesByAccount: next, chatListCollapsedSections: collapsed }).catch(
+    (err) => {
+      warn('config: failed to persist favorites:', err instanceof Error ? err.message : String(err))
+    },
+  )
 }

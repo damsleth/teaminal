@@ -10,6 +10,7 @@ import { activeTabIndex, followTabs } from '../../state/tabs'
 import { handleFilterKeys } from './filterKeys'
 import { openFocus } from './itemActions'
 import { handleTabKeys } from './tabKeys'
+import { setKittyKeyboardEnabled } from '../kittyKeyboard'
 
 // Ctrl+T persists conversationMode to config.json: point it at a temp dir.
 let configHome: string
@@ -54,16 +55,29 @@ function setup(mode: 'single' | 'tabs' = 'tabs', open: string[] = ['a', 'b', 'c'
 const focusOf = (store: Store<AppState>) => store.get().focus
 
 describe('tab keys in tabs mode', () => {
-  test('] and [ step through the tabs, wrapping', () => {
+  test('Ctrl+L and Ctrl+H step through the tabs, wrapping', () => {
     const { store, press } = setup()
     expect(focusOf(store)).toEqual(chat('c'))
-    expect(press(']')).toBe('handled')
+    expect(press('l', { ctrl: true })).toBe('handled')
     expect(focusOf(store)).toEqual(chat('a'))
-    expect(press('[')).toBe('handled')
+    expect(press('h', { ctrl: true })).toBe('handled')
     expect(focusOf(store)).toEqual(chat('c'))
-    press('[')
+    press('h', { ctrl: true })
     expect(focusOf(store)).toEqual(chat('b'))
     expect(store.get().tabs).toHaveLength(3)
+  })
+
+  test('Backspace (legacy Ctrl+H) steps back, unless the kitty protocol tells them apart', () => {
+    const { store, press } = setup()
+    expect(press('', { backspace: true })).toBe('handled')
+    expect(focusOf(store)).toEqual(chat('b'))
+    setKittyKeyboardEnabled(true)
+    try {
+      expect(press('', { backspace: true })).toBe('pass')
+      expect(focusOf(store)).toEqual(chat('b'))
+    } finally {
+      setKittyKeyboardEnabled(false)
+    }
   })
 
   test('1-9 jump to that tab; a digit past the last tab does nothing', () => {
@@ -78,10 +92,10 @@ describe('tab keys in tabs mode', () => {
   test('they work from the list focus too, and open the conversation pane', () => {
     const { store, press } = setup()
     store.set({ focus: { kind: 'list' }, inputZone: 'list' })
-    press(']')
+    press('l', { ctrl: true })
     expect(focusOf(store)).toEqual(chat('a'))
     store.set({ focus: { kind: 'list' } })
-    press('[')
+    press('h', { ctrl: true })
     expect(focusOf(store)).toEqual(chat('c'))
     expect(store.get().inputZone).toBe('list')
   })
@@ -124,6 +138,8 @@ describe('tab keys in tabs mode', () => {
     const { store, press } = setup()
     store.set({ modal: { kind: 'confirm-delete-chat', chatId: 'c', label: 'c' } })
     for (const input of ['[', ']', '1']) expect(press(input)).toBe('pass')
+    expect(press('h', { ctrl: true })).toBe('pass')
+    expect(press('l', { ctrl: true })).toBe('pass')
     expect(press('w', { ctrl: true })).toBe('pass')
     expect(press('t', { ctrl: true })).toBe('pass')
     expect(focusOf(store)).toEqual(chat('c'))
@@ -136,7 +152,7 @@ describe('tab keys in tabs mode', () => {
       messageCursorByConvo: { 'chat:a': 4, 'chat:c': 9 },
     })
     press('1')
-    press(']')
+    press('l', { ctrl: true })
     press('3')
     press('1')
     expect(store.get().draftsByConvo).toEqual({ 'chat:a': 'half a [reply] 1' })
@@ -149,6 +165,8 @@ describe('single mode', () => {
     const { store, press } = setup('single')
     const before = store.get()
     for (const input of ['[', ']', '1', '2']) expect(press(input)).toBe('pass')
+    expect(press('h', { ctrl: true })).toBe('pass')
+    expect(press('l', { ctrl: true })).toBe('pass')
     expect(press('w', { ctrl: true })).toBe('pass')
     expect(store.get()).toBe(before)
   })
@@ -177,7 +195,7 @@ describe('several accounts', () => {
 
   test("switching to another account's tab brings that account to the front", () => {
     const { store, press, foregrounded } = twoAccounts()
-    press(']')
+    press('l', { ctrl: true })
     expect(foregrounded).toEqual(['beta'])
     expect(store.get().account?.id).toBe(BETA.id)
     expect(focusOf(store)).toEqual(chat('b'))
@@ -217,7 +235,7 @@ describe('several accounts', () => {
 
   test('without a way to bring the account forward, the tab is not switched to', () => {
     const { store } = twoAccounts()
-    handleTabKeys({ input: ']', key: key() }, { store })
+    handleTabKeys({ input: 'l', key: key({ ctrl: true }) }, { store })
     expect(store.get().account?.id).toBe(ALPHA.id)
     expect(focusOf(store)).toEqual(chat('a'))
   })

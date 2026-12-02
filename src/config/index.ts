@@ -322,7 +322,7 @@ export function settingsToConfig(settings: Settings): TeaminalConfig {
     showPresenceInList: settings.showPresenceInList,
     showFavorites: settings.showFavorites,
     favoritesByAccount: cloneIdLists(settings.favoritesByAccount),
-    crossAccountFavorites: cloneIdLists(settings.crossAccountFavorites),
+    consolidateFavorites: settings.consolidateFavorites,
     showTimestampsInPane: settings.showTimestampsInPane,
     centerDateMarkers: settings.centerDateMarkers,
     messageAvatars: settings.messageAvatars,
@@ -374,6 +374,8 @@ export function mergeSettings(input: Record<string, unknown>, warnings: string[]
     if (key === 'windowHeight' || key === 'chatListDensity') {
       continue
     }
+    // Legacy list (pre consolidateFavorites), merged into favoritesByAccount below.
+    if (key === 'crossAccountFavorites') continue
     // Legacy boolean, replaced by chatListPreviewLines (which wins if set).
     if (key === 'showMessagePreviews') {
       if (value === false && !('chatListPreviewLines' in input)) out.chatListPreviewLines = 0
@@ -393,6 +395,15 @@ export function mergeSettings(input: Record<string, unknown>, warnings: string[]
     }
     const k = key as keyof Settings
     validateAndAssign(out, k, value, warnings)
+  }
+  // The cross-account favorites list is gone: its ids join their account's
+  // own favorites (shown together with consolidateFavorites on).
+  if ('crossAccountFavorites' in input) {
+    const cross = validateIdLists('crossAccountFavorites', input.crossAccountFavorites, warnings)
+    for (const [account, ids] of Object.entries(cross ?? {})) {
+      const own = out.favoritesByAccount[account] ?? []
+      out.favoritesByAccount[account] = [...own, ...ids.filter((id) => !own.includes(id))]
+    }
   }
   return out
 }
@@ -502,7 +513,6 @@ function cloneSettings(settings: Settings): Settings {
     chatRoutingByAccount: { ...settings.chatRoutingByAccount },
     chatListCollapsedSections: { ...settings.chatListCollapsedSections },
     favoritesByAccount: cloneIdLists(settings.favoritesByAccount),
-    crossAccountFavorites: cloneIdLists(settings.crossAccountFavorites),
   }
 }
 
@@ -662,6 +672,7 @@ function validateAndAssign(
     case 'showChatNameHeader':
     case 'showPresenceInList':
     case 'showFavorites':
+    case 'consolidateFavorites':
     case 'centerDateMarkers':
     case 'showSenderNamesInPane':
     case 'showOwnNameInPane':
@@ -831,8 +842,7 @@ function validateAndAssign(
       out.chatListCollapsedSections = out2
       return true
     }
-    case 'favoritesByAccount':
-    case 'crossAccountFavorites': {
+    case 'favoritesByAccount': {
       const parsed = validateIdLists(key, value, warnings)
       if (!parsed) return false
       out[key] = parsed

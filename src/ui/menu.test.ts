@@ -234,6 +234,7 @@ describe('ROOT_MENU shape', () => {
       'chatListPreviewLines',
       'showPresenceInList',
       'showFavorites',
+      'consolidateFavorites',
       'chatListThumbnails',
       'chatListPresenceStyle',
       // Messages

@@ -23,7 +23,8 @@ import type { Channel, Chat, Team } from '../types'
 // single-mode lists and keys are unchanged.
 type AccountTag = { accountId?: AccountId; alias?: string }
 // A favorited chat or channel: the section it is listed under instead of its
-// normal one (its account's Favorites, or the cross-account block).
+// normal one (its account's Favorites, or the consolidated block of every
+// account's favorites, consolidateFavorites).
 type FavoriteSection = 'favorites' | 'crossFavorites'
 type FavoriteTag = { favorite?: FavoriteSection }
 
@@ -73,7 +74,7 @@ export type SelectableInput = Pick<AppState, 'chats' | 'teams' | 'channelsByTeam
       | 'chatListCollapsedSections'
       | 'showFavorites'
       | 'favoritesByAccount'
-      | 'crossAccountFavorites'
+      | 'consolidateFavorites'
     >
   >
   // A non-empty filter must be able to reach chats hidden behind a section
@@ -84,8 +85,8 @@ export type SelectableInput = Pick<AppState, 'chats' | 'teams' | 'channelsByTeam
   // Ids (see favoriteId) listed under a Favorites section at the top instead
   // of their normal section. Single-mode callers get them from favoritesFor.
   favorites?: readonly string[]
-  // Ids listed elsewhere (the unified sidebar's cross-account block): left
-  // out of this list.
+  // Ids listed elsewhere (the unified sidebar's consolidated Favorites
+  // block): left out of this list.
   elsewhere?: readonly string[]
 }
 
@@ -148,7 +149,7 @@ export function isSelectable(item: SelectableItem): boolean {
 export function parentCollapseKey(item: SelectableItem, groupByType: boolean): string | null {
   if (item.kind === 'account') return null
   const account = item.alias === undefined ? null : accountCollapseKey(item.alias)
-  // The cross-account block sits above every account, so its key has none.
+  // The consolidated block sits above every account, so its key has none.
   if ((item.kind === 'chat' || item.kind === 'channel') && item.favorite)
     return item.favorite === 'crossFavorites' ? CROSS_FAVORITES : scopedKey(item, item.favorite)
   if (item.kind === 'channel') return scopedKey(item, teamCollapseKey(item.team.id))
@@ -173,12 +174,12 @@ export function headerIndexForKey(items: SelectableItem[], key: string): number 
 // in 'other', which sorts last. One source of truth for the sort rank, the
 // rendered header label, and the per-section cap. 'teams' is the header over
 // the team list, 'favorites' the one over an account's favorited chats and
-// channels and 'crossFavorites' the cross-account block's; none is a chat
+// channels and 'crossFavorites' the consolidated block's; none is a chat
 // type, so they stay out of CHAT_SECTIONS.
 export type ChatSection =
   'oneOnOne' | 'group' | 'meeting' | 'other' | 'teams' | 'favorites' | 'crossFavorites'
 
-// Collapse key of the cross-account block: untagged, so no alias prefix, and
+// Collapse key of the consolidated block: untagged, so no alias prefix, and
 // not a name any other header key uses.
 const CROSS_FAVORITES = 'crossFavorites'
 
@@ -298,29 +299,17 @@ export function favoritesKey(ref: AccountRef): string {
   return ref.profile === DEFAULT_PROFILE ? '' : ref.profile
 }
 
-// One account's favorites from settings: its own list and its cross-account
-// list, or none while favorites are off.
-function accountFavorites(
-  settings: SelectableInput['settings'],
-  key: string,
-): { own: string[]; cross: string[] } {
-  if (settings?.showFavorites === false) return { own: [], cross: [] }
-  return {
-    own: settings?.favoritesByAccount?.[key] ?? [],
-    cross: settings?.crossAccountFavorites?.[key] ?? [],
-  }
+// One account's favorites, or none while favorites are off.
+function accountFavorites(settings: SelectableInput['settings'], key: string): string[] {
+  return settings?.showFavorites === false ? [] : (settings?.favoritesByAccount?.[key] ?? [])
 }
 
-// The ids a single-account list shows under Favorites. With one account open
-// the cross-account block would be a second "Favorites" right above the
-// first, so both lists share the one section.
+// The ids a single-account list shows under Favorites.
 export function favoritesFor(
   settings: SelectableInput['settings'],
   ref: AccountRef | null | undefined,
 ): string[] {
-  if (!ref) return []
-  const { own, cross } = accountFavorites(settings, favoritesKey(ref))
-  return [...cross, ...own]
+  return ref ? accountFavorites(settings, favoritesKey(ref)) : []
 }
 
 // The favorited `ids` that exist, in list order: chats as sorted, then
@@ -722,21 +711,25 @@ function collapsedFor(alias: string, all: Record<string, boolean>): Record<strin
 function unifiedList(input: UnifiedListInput): SelectableItem[] {
   const filter = input.filter ?? ''
   const all = input.settings?.chatListCollapsedSections ?? {}
-  // The cross-account block first, read from every open account's slice (a
-  // collapsed account's favorites still show). A filter lists them in place.
-  const favorites = (alias: string) =>
-    filter ? { own: [], cross: [] } : accountFavorites(input.settings, alias)
-  const out = favoritesSection(
-    'crossFavorites',
-    input.accounts.flatMap(({ alias, accountId, slice }) =>
-      favoriteRows(
-        { ...slice, settings: input.settings },
-        new Set(favorites(alias).cross),
+  // consolidateFavorites: every account's favorites in one block above all
+  // accounts, read from each open account's slice (a collapsed account's
+  // favorites still show), instead of a Favorites section per account. A
+  // filter lists them in place.
+  const favorites = (alias: string) => (filter ? [] : accountFavorites(input.settings, alias))
+  const consolidated = !!input.settings?.consolidateFavorites
+  const out = consolidated
+    ? favoritesSection(
         'crossFavorites',
-      ).map((row) => ({ ...row, accountId, alias })),
-    ),
-    all,
-  )
+        input.accounts.flatMap(({ alias, accountId, slice }) =>
+          favoriteRows(
+            { ...slice, settings: input.settings },
+            new Set(favorites(alias)),
+            'crossFavorites',
+          ).map((row) => ({ ...row, accountId, alias })),
+        ),
+        all,
+      )
+    : []
   for (const { alias, slice } of input.accounts) {
     const ref = accountRef(alias)
     const collapsed = !filter && !!all[accountCollapseKey(alias)]
@@ -758,8 +751,8 @@ function unifiedList(input: UnifiedListInput): SelectableItem[] {
       ...slice,
       settings: { ...input.settings, chatListCollapsedSections: collapsedFor(alias, all) },
       filter,
-      favorites: favorites(alias).own,
-      elsewhere: favorites(alias).cross,
+      favorites: consolidated ? [] : favorites(alias),
+      elsewhere: consolidated ? favorites(alias) : [],
     })
     if (filter && rows.length === 0) continue
     out.push(header)

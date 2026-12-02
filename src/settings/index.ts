@@ -223,10 +223,9 @@ export type Settings = {
   // owa-piggy default profile). Each id is `chat:<chatId>` or
   // `channel:<teamId>/<channelId>`. Local only: never written to Teams.
   favoritesByAccount: Record<string, string[]>
-  // Cross-account favorites (Ctrl+F), same keys and ids: one Favorites block
-  // above every account in the unified sidebar. An item in both lists shows
-  // here only.
-  crossAccountFavorites: Record<string, string[]>
+  // Several accounts open: every account's favorites in one Favorites block
+  // above all accounts instead of a Favorites section in each account's block.
+  consolidateFavorites: boolean
   // 'transient': only on a message sent a while after the previous one
   // (TRANSIENT_TIMESTAMP_GAP_MS in MessagePane).
   showTimestampsInPane: 'off' | 'on' | 'transient'
@@ -434,7 +433,7 @@ export const defaultSettings: Settings = {
   showPresenceInList: true,
   showFavorites: true,
   favoritesByAccount: {},
-  crossAccountFavorites: {},
+  consolidateFavorites: false,
   showTimestampsInPane: 'on',
   centerDateMarkers: false,
   messageAvatars: 'off',

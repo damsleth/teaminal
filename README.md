@@ -160,7 +160,7 @@ warnings and fall back to defaults.
 | `showPresenceInList`           | boolean              |  `true` | Show presence dots in the chat list when available.                                      |
 | `showFavorites` | boolean | `true` | Show the Favorites sections in the chat list. Off lists favorites in their normal sections and keeps them stored. Also in the menu as **Chat list → Show favorites**. |
 | `favoritesByAccount` | object | `{}` | Favorites per account, written by `f`: profile alias (`""` for the owa-piggy default profile) → list of `chat:<chatId>` / `channel:<teamId>/<channelId>`. Stored locally only; nothing is written to Teams. |
-| `crossAccountFavorites` | object | `{}` | Same shape, written by Ctrl+F: the favorites shown above all accounts when several are open. |
+| `consolidateFavorites` | boolean | `false` | With several accounts open, show every account's favorites in one Favorites block above all accounts (each row names its account) instead of a Favorites section in each account's block. Also in the menu as **Chat list → Consolidate favorites**. The old `crossAccountFavorites` list is merged into `favoritesByAccount` on load. |
 | `showTimestampsInPane` | `off`, `on`, `transient` | `on` | Message timestamps in the message pane. `transient` shows one only when a message comes 15 minutes or more after the previous one. `true` / `false` still read as `on` / `off`. |
 | `centerDateMarkers` | boolean | `false` | Center the day separators ("Today", "Fri, May 15") in the message pane. Also in the menu as **Messages → Center dates**. |
 | `messageAvatars` | `off`, `small`, `medium`, `large` | `off` | Profile pictures beside other people's messages, 1 / 2 / 3 rows tall, on the first message of each run from the same sender. Needs a terminal with the kitty graphics protocol (kitty, Ghostty, WezTerm) and a Graph account. Also in the menu as **Messages → Profile pictures**. |
@@ -291,7 +291,7 @@ subset of these keys is accepted:
     "paneHeaderMarginBottom": 1, // message gap; 0.5 steps give half-row gaps in kitty
     "chatListIndent": 1, // columns between the presence dot and the chat name
     "chatListGap": 0, // blank rows between chats in the list
-    "accountGap": 0, // blank rows between accounts (and the cross-account Favorites) in the list
+    "accountGap": 0, // blank rows between accounts (and the consolidated Favorites) in the list
     "textBackgroundPaddingX": 0, // bg-colored columns around focused / own message bodies
     "textBackgroundPaddingY": 0, // bg-colored rows above / below them
     "textBackgroundRadius": 0, // 1 = rounded "speech bubble" corners on message backgrounds
@@ -433,21 +433,21 @@ push state, last list poll, chat routing, capability probe and cache files.
 the list (at the top of its account's block when several accounts are open);
 `f` again puts it back. Favorites are never capped behind a "more" row.
 
-Ctrl+F does the same for a second list, the **cross-account Favorites**: one
-block above all accounts, with each row naming its account. A row in that
-block is shown there only, and Enter opens it in its own account. With one
-account open the two lists share a single Favorites section.
+**Chat list → Consolidate favorites** (`consolidateFavorites`) puts the
+favorites of every open account in one **Favorites** block above all
+accounts instead, each row naming its account; Enter opens a row in its own
+account. With one account open it changes nothing.
 
-Both are also in the context menu (`.`) and the command palette. Favorites
-live in teaminal's config (`favoritesByAccount`, `crossAccountFavorites`) and
-are never written to Teams. `"showFavorites": false` (**Chat list → Show
-favorites**) hides the sections without forgetting them. While a filter is
-active, favorites are listed in their normal place.
+`f` is also in the context menu (`.`) and the command palette. Favorites
+live in teaminal's config (`favoritesByAccount`) and are never written to
+Teams. `"showFavorites": false` (**Chat list → Show favorites**) hides the
+sections without forgetting them. While a filter is active, favorites are
+listed in their normal place.
 
 The theme editor's **Chat list** group styles the account list: **Account
 header** and **Account header bold** (`accountHeader`, `emphasis.accountHeaderBold`),
 **Account gap** (`layout.accountGap`, blank rows between accounts), and
-**Cross-account favorites header** / **bold** (`crossFavoritesHeader`,
+**Consolidated favorites header** / **bold** (`crossFavoritesHeader`,
 `emphasis.crossFavoritesHeaderBold`).
 
 ## Push troubleshooting
@@ -516,11 +516,13 @@ unread messages.
   switches to its tab when it has one. A new chat opens in a tab too.
 - `t` opens a thread inside its channel's tab; `h` goes back to the channel
   in the same tab.
-- `[` / `]` step to the previous / next tab (wrapping), `1`–`9` jump to that
-  tab, Ctrl+W closes the open one (its left neighbour, else its right one,
-  takes over; closing the last tab leaves the list focused). These keys work
-  with the list or the conversation focused, never while typing. The command
-  palette has **Next tab**, **Previous tab** and **Close tab**.
+- Ctrl+H / Ctrl+L step to the previous / next tab (wrapping), `1`–`9` jump
+  to that tab, Ctrl+W closes the open one (its left neighbour, else its right
+  one, takes over; closing the last tab leaves the list focused). These keys
+  work with the list or the conversation focused, never while typing. The
+  command palette has **Next tab**, **Previous tab** and **Close tab**.
+  Terminals without the kitty keyboard protocol send Ctrl+H as Backspace, so
+  there Backspace steps back a tab too.
 - Ctrl+D on a chat also closes its tab.
 - With several accounts open, tabs of every account share the bar and name
   their account (`Ada Byron · beta`). Switching to another account's tab
@@ -598,7 +600,6 @@ Notes:
 | `n`                    | list                   | Open the new-chat prompt.                                                                                                                                                                                                                                                        |
 | `m`                    | list                   | Toggle the focused chat read/unread.                                                                                                                                                                                                                                             |
 | `f`                    | list                   | Add the focused chat or channel to Favorites, or remove it. Acts on the row's own account.                                                                                                                                                                                       |
-| Ctrl+F                 | list                   | Same, for the cross-account Favorites shown above all accounts.                                                                                                                                                                                                                  |
 | `h` / Left             | list                   | Collapse the focused row's section (chat type, team, or all Teams).                                                                                                                                                                                                              |
 | `l` / Right            | list                   | Expand the focused collapsed section, or show a section's hidden chats.                                                                                                                                                                                                          |
 | Enter                  | list, account header   | Several accounts open: move into the account (expanding it when collapsed); on an account that failed (`! signed out`, `! offline`), open the Accounts modal on it.                                                                                                              |
@@ -630,7 +631,7 @@ Notes:
 | Ctrl+X                 | list                   | Enter resize mode (h/l chat list, j/k composer, 0 reset, Esc done).                                                                                                                                                                                                              |
 | Ctrl+B                 | list / chat            | Hide/show the chat list; list and chat then share one pane (h / l).                                                                                                                                                                                                              |
 | Ctrl+T                 | list / chat            | Conversation tabs on / off (`conversationMode`, see [Tabs](#tabs)).                                                                                                                                                                                                              |
-| `[` / `]`              | list / chat, tabs      | Previous / next tab, wrapping.                                                                                                                                                                                                                                                   |
+| Ctrl+H / Ctrl+L        | list / chat, tabs      | Previous / next tab, wrapping. Without the kitty keyboard protocol, Backspace also steps back.                                                                                                                                                                                   |
 | `1`–`9`                | list / chat, tabs      | Go to that tab.                                                                                                                                                                                                                                                                  |
 | Ctrl+W                 | list / chat, tabs      | Close the open tab.                                                                                                                                                                                                                                                              |
 | `?`                    | list                   | Show keybindings.                                                                                                                                                                                                                                                                |
