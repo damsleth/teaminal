@@ -105,6 +105,14 @@ describe('layoutTabBar', () => {
     )
   })
 
+  test('a huge tabMaxWidth does not make the layout spin', () => {
+    const huge = { maxWidth: 1e9, activeMaxWidth: 0, framed: false }
+    expect(paint(layoutTabBar([view('Ada')], 0, 80, huge))).toBe(' 1 Ada ')
+    expect(paint(layoutTabBar(three, 0, 80, huge))).toBe(
+      ' 1 Ada Byron │ 2 Design Sync ● │ 3 #launch ',
+    )
+  })
+
   test('framed tabs drop the separators and still fit the width', () => {
     const style = { maxWidth: 24, activeMaxWidth: 24, framed: true }
     expect(layoutTabBar(three, 0, 80, style).some((s) => s.kind === 'sep')).toBe(false)

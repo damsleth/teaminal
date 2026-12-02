@@ -55,8 +55,12 @@ export function layoutTabBar(
       i !== active ? '' : style.activeMaxWidth > 0 ? clip(v.label, style.activeMaxWidth) : v.label,
     marker: v.unread ? MARKER[v.unread] : '',
   }))
-  const capMax =
-    style.maxWidth > 0 ? style.maxWidth : Math.max(...views.map((v) => Bun.stringWidth(v.label)))
+  // Past the widest other label, widening changes nothing: bound the loop
+  // below by it, not by a configured cap that may be huge.
+  let widest = 0
+  for (let i = 0; i < n; i++)
+    if (i !== active) widest = Math.max(widest, Bun.stringWidth(views[i]!.label))
+  const capMax = style.maxWidth > 0 ? Math.min(style.maxWidth, widest) : widest
   const setCap = (cap: number) => {
     for (let i = 0; i < n; i++) if (i !== active) tabs[i]!.label = clip(views[i]!.label, cap)
   }
